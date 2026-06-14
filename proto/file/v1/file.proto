@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package file.v1;
+
+option go_package = "github.com/koz/filevault/gen/file/v1;filev1";
+
+// FileService handles upload, download, listing and metadata, with
+// content-addressed deduplication via SHA-256.
+service FileService {
+  rpc UploadFile(UploadFileRequest) returns (UploadFileResponse);
+  rpc DownloadFile(DownloadFileRequest) returns (DownloadFileResponse);
+  rpc DeleteFile(DeleteFileRequest) returns (DeleteFileResponse);
+  rpc ListFiles(ListFilesRequest) returns (ListFilesResponse);
+  rpc GetFileMetadata(GetFileMetadataRequest) returns (FileMetadata);
+}
+
+message FileMetadata {
+  string id = 1;
+  string name = 2;
+  string owner_id = 3;
+  string team_id = 4;
+  string sha256_hash = 5;
+  int64 size = 6;
+  string mime_type = 7;
+  int32 latest_version = 8;
+  string locked_by = 9;
+  string created_at = 10;
+  string updated_at = 11;
+}
+
+message UploadFileRequest {
+  string user_id = 1;
+  string file_id = 2;   // empty => create new file; set => add a new version
+  string name = 3;
+  string team_id = 4;
+  string mime_type = 5;
+  bytes content = 6;
+  string message = 7;   // version commit message
+}
+
+message UploadFileResponse {
+  FileMetadata file = 1;
+  int32 version_number = 2;
+  bool deduplicated = 3; // true when content already existed (hash match)
+}
+
+message DownloadFileRequest {
+  string file_id = 1;
+  int32 version_number = 2; // 0 => latest
+}
+
+message DownloadFileResponse {
+  string name = 1;
+  string mime_type = 2;
+  bytes content = 3;
+  int32 version_number = 4;
+}
+
+message DeleteFileRequest {
+  string file_id = 1;
+  string user_id = 2;
+}
+
+message DeleteFileResponse {
+  bool deleted = 1;
+}
+
+message ListFilesRequest {
+  string user_id = 1;
+  string team_id = 2; // optional filter
+  string query = 3;   // optional name search
+}
+
+message ListFilesResponse {
+  repeated FileMetadata files = 1;
+}
+
+message GetFileMetadataRequest {
+  string file_id = 1;
+}

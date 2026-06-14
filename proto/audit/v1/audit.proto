@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package audit.v1;
+
+option go_package = "github.com/koz/filevault/gen/audit/v1;auditv1";
+
+// AuditService writes immutable action logs and queries them back.
+service AuditService {
+  rpc LogAction(LogActionRequest) returns (LogActionResponse);
+  rpc GetAuditLog(GetAuditLogRequest) returns (GetAuditLogResponse);
+  rpc GetUserActivity(GetUserActivityRequest) returns (GetAuditLogResponse);
+}
+
+message AuditEntry {
+  string id = 1;
+  string user_id = 2;
+  string user_name = 3;
+  string action = 4;
+  string resource_type = 5;
+  string resource_id = 6;
+  string metadata = 7; // JSON string
+  string created_at = 8;
+}
+
+message LogActionRequest {
+  string user_id = 1;
+  string action = 2;
+  string resource_type = 3;
+  string resource_id = 4;
+  string metadata = 5; // JSON string
+}
+
+message LogActionResponse {
+  string id = 1;
+}
+
+message GetAuditLogRequest {
+  string resource_type = 1; // optional filter
+  string resource_id = 2;   // optional filter
+  string action = 3;        // optional filter
+  int32 limit = 4;
+}
+
+message GetUserActivityRequest {
+  string user_id = 1;
+  int32 limit = 2;
+}
+
+message GetAuditLogResponse {
+  repeated AuditEntry entries = 1;
+}

@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package conflict.v1;
+
+option go_package = "github.com/koz/filevault/gen/conflict/v1;conflictv1";
+
+// ConflictService implements optimistic concurrency control: file locks
+// and a base-version check that detects simultaneous edits.
+service ConflictService {
+  rpc CheckConflict(CheckConflictRequest) returns (CheckConflictResponse);
+  rpc ResolveConflict(ResolveConflictRequest) returns (ResolveConflictResponse);
+  rpc LockFile(LockFileRequest) returns (LockResponse);
+  rpc UnlockFile(UnlockFileRequest) returns (LockResponse);
+}
+
+// CheckConflict compares the base version the client edited against the
+// current latest version. A mismatch means someone else committed first.
+message CheckConflictRequest {
+  string file_id = 1;
+  int32 base_version = 2;
+  string user_id = 3;
+}
+
+message CheckConflictResponse {
+  bool conflict = 1;
+  int32 latest_version = 2;
+  string locked_by = 3; // non-empty when the file is locked by someone else
+  string reason = 4;
+}
+
+message ResolveConflictRequest {
+  string file_id = 1;
+  string user_id = 2;
+  string strategy = 3; // "ours" | "theirs" | "manual"
+}
+
+message ResolveConflictResponse {
+  bool resolved = 1;
+  int32 latest_version = 2;
+}
+
+message LockFileRequest {
+  string file_id = 1;
+  string user_id = 2;
+}
+
+message UnlockFileRequest {
+  string file_id = 1;
+  string user_id = 2;
+}
+
+message LockResponse {
+  bool locked = 1;
+  string locked_by = 2;
+  string locked_at = 3;
+}

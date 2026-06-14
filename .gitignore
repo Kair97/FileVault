@@ -1,0 +1,38 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/bin/
+/build/
+**/dist/
+
+# Test & coverage
+*.out
+coverage.*
+
+# Env / secrets
+.env
+*.env
+!.env.example
+
+# Local file storage (uploaded blobs)
+/storage/
+**/storage/
+
+# Postgres data volume
+/pgdata/
+
+# Node (frontend tooling, if any)
+node_modules/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Go workspace
+go.work
+go.work.sum

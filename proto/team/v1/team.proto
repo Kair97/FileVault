@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package team.v1;
+
+option go_package = "github.com/koz/filevault/gen/team/v1;teamv1";
+
+// TeamService manages teams, members and roles.
+service TeamService {
+  rpc CreateTeam(CreateTeamRequest) returns (Team);
+  rpc AddMember(AddMemberRequest) returns (Member);
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse);
+  rpc SetRole(SetRoleRequest) returns (Member);
+  rpc ListTeams(ListTeamsRequest) returns (ListTeamsResponse);
+  rpc ListMembers(ListMembersRequest) returns (ListMembersResponse);
+  rpc ListTeamFiles(ListTeamFilesRequest) returns (ListTeamFilesResponse);
+}
+
+message Team {
+  string id = 1;
+  string name = 2;
+  string owner_id = 3;
+  int32 member_count = 4;
+  string created_at = 5;
+}
+
+message Member {
+  string team_id = 1;
+  string user_id = 2;
+  string email = 3;
+  string name = 4;
+  string role = 5; // viewer | editor | admin
+  string added_at = 6;
+}
+
+message CreateTeamRequest {
+  string name = 1;
+  string owner_id = 2;
+}
+
+message AddMemberRequest {
+  string team_id = 1;
+  string email = 2; // invite by email
+  string role = 3;
+}
+
+message RemoveMemberRequest {
+  string team_id = 1;
+  string user_id = 2;
+}
+
+message RemoveMemberResponse {
+  bool removed = 1;
+}
+
+message SetRoleRequest {
+  string team_id = 1;
+  string user_id = 2;
+  string role = 3;
+}
+
+message ListTeamsRequest {
+  string user_id = 1;
+}
+
+message ListTeamsResponse {
+  repeated Team teams = 1;
+}
+
+message ListMembersRequest {
+  string team_id = 1;
+}
+
+message ListMembersResponse {
+  repeated Member members = 1;
+}
+
+message ListTeamFilesRequest {
+  string team_id = 1;
+}
+
+message TeamFile {
+  string id = 1;
+  string name = 2;
+  int64 size = 3;
+  string mime_type = 4;
+  string updated_at = 5;
+}
+
+message ListTeamFilesResponse {
+  repeated TeamFile files = 1;
+}

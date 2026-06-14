@@ -1,0 +1,97 @@
+name: filevault
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-filevault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-filevault_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-filevault}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-filevault}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  auth-service:
+    build: { context: ., dockerfile: auth-service/Dockerfile }
+    env_file: .env
+    environment:
+      GRPC_PORT: ${AUTH_GRPC_PORT:-50051}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  file-service:
+    build: { context: ., dockerfile: file-service/Dockerfile }
+    env_file: .env
+    environment:
+      GRPC_PORT: ${FILE_GRPC_PORT:-50052}
+    volumes:
+      - storage:/storage
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  version-service:
+    build: { context: ., dockerfile: version-service/Dockerfile }
+    env_file: .env
+    environment:
+      GRPC_PORT: ${VERSION_GRPC_PORT:-50053}
+    volumes:
+      - storage:/storage
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  team-service:
+    build: { context: ., dockerfile: team-service/Dockerfile }
+    env_file: .env
+    environment:
+      GRPC_PORT: ${TEAM_GRPC_PORT:-50054}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  conflict-service:
+    build: { context: ., dockerfile: conflict-service/Dockerfile }
+    env_file: .env
+    environment:
+      GRPC_PORT: ${CONFLICT_GRPC_PORT:-50055}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  audit-service:
+    build: { context: ., dockerfile: audit-service/Dockerfile }
+    env_file: .env
+    environment:
+      GRPC_PORT: ${AUDIT_GRPC_PORT:-50056}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  api-gateway:
+    build: { context: ., dockerfile: api-gateway/Dockerfile }
+    env_file: .env
+    environment:
+      GATEWAY_PORT: ${GATEWAY_PORT:-8080}
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      - auth-service
+      - file-service
+      - version-service
+      - team-service
+      - conflict-service
+      - audit-service
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  storage:

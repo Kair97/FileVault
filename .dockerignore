@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+*.env
+!.env.example
+/bin
+/storage
+**/storage
+/pgdata
+*.exe
+node_modules
+README.md
